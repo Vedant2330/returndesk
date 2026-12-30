@@ -1,3 +1,4 @@
+import { races } from "./races.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { localDatabase, checkSeed } from "./database.mjs";
@@ -360,4 +361,5 @@ test("Local production server and PostgreSQL", async (t) => {
       await call("DELETE", "/" + r.id, {}, 422, invalid);
     },
   );
+  await races(t, db, row);
 });
