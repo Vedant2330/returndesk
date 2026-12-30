@@ -285,3 +285,23 @@ dialog::backdrop {
   height: 7px;
   border-radius: 50%;
 }
+input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+  height: 18px;
+  padding: 0;
+  accent-color: var(--color-brand);
+}
+.preview {
+  width: 100%;
+  padding: 8px;
+  flex-direction: column;
+  color: var(--color-brand);
+  background: #f6f8fa;
+  border-color: var(--color-line);
+}
+.invoice-dialog {
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  padding: 12px;
+}

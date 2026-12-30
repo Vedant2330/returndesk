@@ -55,6 +55,10 @@ const identifier = (length: number) =>
       "Start with a letter or digit. Use only letters, digits, hyphens and underscores.",
     )
     .toUpperCase();
+export function draftQuantity(value: string) {
+  return /^[0-9]+$/.test(value) ? Number(value) : value;
+}
+
 export const intake = z.strictObject({
   customerName: required("Customer name", clean(1, 100)),
   customerEmail: required(

@@ -2,11 +2,19 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { intake, fieldErrors, type Intake } from "@/domain/schemas";
+import {
+  intake,
+  draftQuantity,
+  fieldErrors,
+  type Intake,
+} from "@/domain/schemas";
 import { reasonLabels } from "@/domain/policy";
 import type { Problem, ReturnRequest } from "@/domain/types";
 import { api, ApiError } from "@/client/api";
 import { announceNext } from "./Notice";
+
+import InvoiceScanner from "./InvoiceScanner";
+import type { Dirty } from "@/domain/invoice";
 
 const keys = Object.keys(intake.shape) as (keyof Intake)[];
 function fields(row?: ReturnRequest) {
@@ -17,6 +25,7 @@ function fields(row?: ReturnRequest) {
 
 type Props = {
   back: string;
+  allowScan?: boolean;
   initial?: ReturnRequest;
   stale?: boolean;
   disabled?: boolean;
@@ -25,6 +34,7 @@ type Props = {
   reload?: () => void;
 };
 export default function RequestForm({
+  allowScan,
   initial,
   back,
   stale,
@@ -35,6 +45,7 @@ export default function RequestForm({
 }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState(() => fields(initial));
+  const [dirty, setDirty] = useState<Dirty>({});
   const [problem, setProblem] = useState<Problem>();
   const [pending, setPending] = useState(false);
   const original = fields(initial);
@@ -55,6 +66,11 @@ export default function RequestForm({
   }
   function update(patch: Partial<typeof draft>) {
     setDraft({ ...draft, ...patch });
+    if (allowScan)
+      setDirty({
+        ...dirty,
+        ...Object.fromEntries(Object.keys(patch).map((k) => [k, true])),
+      });
     if (!problem?.fields) return setProblem(undefined);
     const fields = { ...problem.fields };
     for (const key of Object.keys(patch)) delete fields[key];
@@ -65,9 +81,7 @@ export default function RequestForm({
     if (pending || stale || disabled) return;
     const parsed = intake.safeParse({
       ...draft,
-      quantity: /^[0-9]+$/.test(draft.quantity)
-        ? Number(draft.quantity)
-        : draft.quantity,
+      quantity: draftQuantity(draft.quantity),
     });
     if (!parsed.success)
       return fail({
@@ -103,106 +117,131 @@ export default function RequestForm({
     }
   }
   return (
-    <form className="panel p-4 md:p-6 grid gap-5" noValidate onSubmit={submit}>
-      <h2>
-        {initial
-          ? stale
-            ? "Your previous draft"
-            : "Edit details"
-          : "Request details"}
-      </h2>
-      {stale && (
-        <div className="alert" role="alert">
-          This request changed while you were working. Compare your draft with
-          the latest details above. Close the draft to start again.
-        </div>
+    <>
+      {allowScan && !initial && (
+        <InvoiceScanner
+          draft={draft}
+          dirty={dirty}
+          disabled={pending}
+          apply={(patch) => {
+            update(patch);
+            const next = { ...draft, ...patch };
+            const focus = keys.find((k) => !next[k].trim()) ?? "reason";
+            requestAnimationFrame(() =>
+              document.getElementById(focus)?.focus(),
+            );
+          }}
+        />
       )}
-      {problem && !stale && (
-        <div className="alert" role="alert" tabIndex={-1} id="form-alert">
-          {problem.message}{" "}
-          {(duplicate || uncertain) && (
-            <Link
-              className="link underline"
-              target="_blank"
-              href={"/?q=" + encodeURIComponent(draft.orderNumber.trim())}
+      <form
+        className="panel p-4 md:p-6 grid gap-5"
+        noValidate
+        onSubmit={submit}
+      >
+        <h2>
+          {initial
+            ? stale
+              ? "Your previous draft"
+              : "Edit details"
+            : "Request details"}
+        </h2>
+        {stale && (
+          <div className="alert" role="alert">
+            This request changed while you were working. Compare your draft with
+            the latest details above. Close the draft to start again.
+          </div>
+        )}
+        {problem && !stale && (
+          <div className="alert" role="alert" tabIndex={-1} id="form-alert">
+            {problem.message}{" "}
+            {(duplicate || uncertain) && (
+              <Link
+                className="link underline"
+                target="_blank"
+                href={"/?q=" + encodeURIComponent(draft.orderNumber.trim())}
+              >
+                Search this order in a new tab
+              </Link>
+            )}
+          </div>
+        )}
+        <fieldset
+          disabled={pending || stale}
+          className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0"
+        >
+          {keys.map((k) => {
+            const error = problem?.fields?.[k]?.[0];
+            const props = {
+              id: k,
+              name: k,
+              value: draft[k],
+              required: true,
+              "aria-invalid": !!error,
+              "aria-describedby": error ? k + "-error" : undefined,
+              onChange: (
+                e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+              ) => {
+                update({ [k]: e.target.value });
+              },
+            };
+            return (
+              <div key={k} className={k === "reason" ? "md:col-span-2" : ""}>
+                <label className="label" htmlFor={k}>
+                  {intake.shape[k].description}
+                </label>
+                {k === "reason" ? (
+                  <select {...props}>
+                    <option value="">Choose a reason</option>
+                    {Object.entries(reasonLabels).map(([v, text]) => (
+                      <option key={v} value={v}>
+                        {text}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    {...props}
+                    type={k === "customerEmail" ? "email" : "text"}
+                    autoFocus={!!initial && k === "customerName"}
+                    autoComplete="off"
+                    inputMode={k === "quantity" ? "numeric" : undefined}
+                  />
+                )}
+                {error && (
+                  <p id={k + "-error"} className="error">
+                    {error}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </fieldset>
+        <div className="flex gap-3 flex-wrap">
+          {!stale && (
+            <button
+              className="primary"
+              disabled={pending || disabled || (!!initial && !changed.length)}
             >
-              Search this order in a new tab
-            </Link>
+              {pending
+                ? "Saving…"
+                : initial
+                  ? "Save changes"
+                  : "Create request"}
+            </button>
+          )}
+          {initial ? (
+            <button type="button" disabled={pending} onClick={cancel}>
+              {stale ? "Close draft" : "Cancel"}
+            </button>
+          ) : (
+            !pending && (
+              <Link className="button" href={back}>
+                Cancel
+              </Link>
+            )
           )}
         </div>
-      )}
-      <fieldset
-        disabled={pending || stale}
-        className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0"
-      >
-        {keys.map((k) => {
-          const error = problem?.fields?.[k]?.[0];
-          const props = {
-            id: k,
-            name: k,
-            value: draft[k],
-            required: true,
-            "aria-invalid": !!error,
-            "aria-describedby": error ? k + "-error" : undefined,
-            onChange: (
-              e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
-            ) => {
-              update({ [k]: e.target.value });
-            },
-          };
-          return (
-            <div key={k} className={k === "reason" ? "md:col-span-2" : ""}>
-              <label className="label" htmlFor={k}>
-                {intake.shape[k].description}
-              </label>
-              {k === "reason" ? (
-                <select {...props}>
-                  <option value="">Choose a reason</option>
-                  {Object.entries(reasonLabels).map(([v, text]) => (
-                    <option key={v} value={v}>
-                      {text}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  {...props}
-                  type={k === "customerEmail" ? "email" : "text"}
-                  autoFocus={!!initial && k === "customerName"}
-                  autoComplete="off"
-                  inputMode={k === "quantity" ? "numeric" : undefined}
-                />
-              )}
-              {error && (
-                <p id={k + "-error"} className="error">
-                  {error}
-                </p>
-              )}
-            </div>
-          );
-        })}
-      </fieldset>
-      <div className="flex gap-3 flex-wrap">
-        {!stale && (
-          <button
-            className="primary"
-            disabled={pending || disabled || (!!initial && !changed.length)}
-          >
-            {pending ? "Saving…" : initial ? "Save changes" : "Create request"}
-          </button>
-        )}
-        {initial ? (
-          <button type="button" disabled={pending} onClick={cancel}>
-            {stale ? "Close draft" : "Cancel"}
-          </button>
-        ) : (
-          !pending && (
-            <Link className="button" href={back}>
-              Cancel
-            </Link>
-          )
-        )}
-      </div>
-    </form>
+      </form>
+    </>
   );
 }

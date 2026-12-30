@@ -13,7 +13,7 @@ function NewRequest() {
         ← Back to requests
       </Link>
       <h1>New request</h1>
-      <RequestForm back={back} />
+      <RequestForm back={back} allowScan />
     </div>
   );
 }
