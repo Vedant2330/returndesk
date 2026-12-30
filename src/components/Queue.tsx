@@ -94,6 +94,7 @@ export default function Queue() {
             </svg>
             <input
               type="search"
+              className="max-md:placeholder:text-[13px]"
               name="q"
               key={params.get("q") || ""}
               defaultValue={params.get("q") || ""}
@@ -102,7 +103,7 @@ export default function Queue() {
               placeholder="Customer, order or reference"
             />
           </div>
-          <button className="primary">Search</button>
+          <button className="primary shrink-0 whitespace-nowrap">Search</button>
         </form>
         <select
           aria-label="Status"
