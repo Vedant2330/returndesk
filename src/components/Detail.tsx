@@ -134,9 +134,6 @@ export default function Detail({ id }: { id: string }) {
                 edit={() => {
                   setMessage("");
                   setEditing(r);
-                  requestAnimationFrame(() =>
-                    document.getElementById("customerName")?.focus(),
-                  );
                 }}
               />
             )}

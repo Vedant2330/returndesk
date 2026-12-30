@@ -169,6 +169,7 @@ export default function RequestForm({
                 <input
                   {...props}
                   type={k === "customerEmail" ? "email" : "text"}
+                  autoFocus={!!initial && k === "customerName"}
                   autoComplete="off"
                   inputMode={k === "quantity" ? "numeric" : undefined}
                 />
