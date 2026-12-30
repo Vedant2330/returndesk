@@ -2,7 +2,7 @@
 import { Notice } from "./Notice";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useResource } from "@/client/useResource";
 import { reasonLabels, statusLabels } from "@/domain/policy";
 import type { Results } from "@/domain/types";
@@ -33,6 +33,7 @@ function url(query: string, patch: Record<string, string>) {
 export default function Queue() {
   const params = useSearchParams(),
     router = useRouter();
+  const search = useRef<HTMLInputElement>(null);
   const query = params.toString();
   const suffix = query ? "?" + query : "";
   const { value, busy, error, refresh } = useResource<Results>(suffix);
@@ -93,6 +94,7 @@ export default function Queue() {
               <path d="m15 15 6 6" />
             </svg>
             <input
+              ref={search}
               type="search"
               className="max-md:placeholder:text-[13px]"
               name="q"
@@ -149,7 +151,13 @@ export default function Queue() {
           ]
             .filter(Boolean)
             .join(" · ")}
-          <Link href="/" className="link">
+          <Link
+            href="/"
+            className="link"
+            onNavigate={() => {
+              if (search.current) search.current.value = "";
+            }}
+          >
             Clear filters
           </Link>
         </div>

@@ -53,6 +53,13 @@ export default function RequestForm({
         ?.focus(),
     );
   }
+  function update(patch: Partial<typeof draft>) {
+    setDraft({ ...draft, ...patch });
+    if (!problem?.fields) return setProblem(undefined);
+    const fields = { ...problem.fields };
+    for (const key of Object.keys(patch)) delete fields[key];
+    setProblem(Object.keys(fields).length ? { ...problem, fields } : undefined);
+  }
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (pending || stale || disabled) return;
@@ -140,8 +147,7 @@ export default function RequestForm({
             onChange: (
               e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
             ) => {
-              setDraft({ ...draft, [k]: e.target.value });
-              setProblem(undefined);
+              update({ [k]: e.target.value });
             },
           };
           return (
