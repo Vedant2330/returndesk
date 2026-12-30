@@ -1,3 +1,10 @@
+import { Suspense } from "react";
+import Queue from "@/components/Queue";
+import { Loading } from "@/components/Common";
 export default function Page() {
-  return <h1>Requests</h1>;
+  return (
+    <Suspense fallback={<Loading />}>
+      <Queue />
+    </Suspense>
+  );
 }
