@@ -67,7 +67,8 @@ export const note = z.strictObject({ body: clean(1, 2000, true) });
 const amountMessage =
   "Enter a positive INR amount up to 99999999.99 with at most two decimals.";
 export const amount = z
-  .string({ error: amountMessage })
+  .union([z.string(), z.number()], { error: amountMessage })
+  .transform(String)
   .refine((s) => toPaise(s) !== null, amountMessage);
 const approval = z
   .strictObject({
@@ -76,7 +77,7 @@ const approval = z
     resolution: z.enum(resolutions, {
       error: "Choose Refund, Replacement or Store Credit.",
     }),
-    refundAmount: amount.optional(),
+    refundAmount: amount.nullish().transform((value) => value ?? undefined),
   })
   .superRefine((v, ctx) => {
     if (v.resolution === "refund" && v.refundAmount === undefined)
@@ -97,6 +98,7 @@ export const transition = z.discriminatedUnion("to", [
   z.strictObject({
     to: z.enum(statuses).exclude(["approved"]),
     expectedVersion,
+    refundAmount: z.null().optional(),
   }),
 ]);
 export type Transition = z.infer<typeof transition>;

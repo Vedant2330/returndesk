@@ -150,6 +150,10 @@ test("Local production server and PostgreSQL", async (t) => {
         ["2", "2.00", "200"],
         ["2.5", "2.50", "250"],
         ["99999999.99", "99999999.99", "9999999999"],
+        [0.01, "0.01", "1"],
+        [2, "2.00", "200"],
+        [12.34, "12.34", "1234"],
+        [99999999.99, "99999999.99", "9999999999"],
       ]) {
         const r = await fixture("in_review");
         assert.equal(
@@ -177,7 +181,11 @@ test("Local production server and PostgreSQL", async (t) => {
         "1.001",
         "1e2",
         "100000000",
-        12.34,
+        -1,
+        1.001,
+        100000000,
+        true,
+        [1],
         "01",
         " 1",
       ])
@@ -192,18 +200,20 @@ test("Local production server and PostgreSQL", async (t) => {
         );
         for (const field of [{ resolution: "refund" }, { refundAmount: "1" }])
           await move(target.id, { to, ...field }, 422, invalid);
+        const result = await move(target.id, { to, refundAmount: null });
+        assert.equal(result.data.refundAmount, target.refundAmount);
       }
       assert.deepEqual(await row(r.id), before);
       for (const resolution of ["replacement", "store_credit"]) {
         const x = await fixture("in_review");
-        for (const refundAmount of [null, "1"])
+        for (const refundAmount of [1, "1"])
           await move(
             x.id,
             { to: "approved", resolution, refundAmount },
             422,
             invalid,
           );
-        await move(x.id, { to: "approved", resolution });
+        await move(x.id, { to: "approved", resolution, refundAmount: null });
         assert.equal((await row(x.id)).refund_paise, null);
         assert.equal(
           (await move(x.id, { to: "completed" })).data.resolution,
