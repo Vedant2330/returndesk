@@ -35,7 +35,13 @@ export function useResource<T>(path: string) {
       active.current = null;
     };
   }, [refresh]);
+  function accept(value: T) {
+    active.current?.abort();
+    active.current = null;
+    set({ path, value, busy: false });
+  }
   return {
+    accept,
     ...(state.path === path ? state : ({ path, busy: true } as Resource<T>)),
     refresh,
   };

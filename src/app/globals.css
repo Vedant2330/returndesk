@@ -180,3 +180,26 @@ tbody tr:hover {
     transition: none !important;
   }
 }
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  display: block;
+}
+.error {
+  font-size: 13px;
+  color: var(--color-danger);
+  margin-top: 4px;
+}
+[aria-invalid="true"] {
+  border-color: var(--color-danger) !important;
+}
+.success {
+  background: #e2f5ed;
+  color: #116348;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+fieldset:disabled {
+  opacity: 0.75;
+}

@@ -1,4 +1,5 @@
 "use client";
+import { Notice } from "./Notice";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
@@ -36,7 +37,9 @@ export default function Queue() {
   const suffix = query ? "?" + query : "";
   const { value, busy, error, refresh } = useResource<Results>(suffix);
   const change = (patch: Record<string, string>) =>
-    router.push(url(query, patch), { scroll: false });
+    url(query, patch) === "/" + suffix
+      ? refresh()
+      : router.push(url(query, patch), { scroll: !!patch.page });
   const meta = value?.meta;
   useEffect(() => {
     if (meta && meta.total && meta.page > meta.totalPages)
@@ -49,11 +52,21 @@ export default function Queue() {
   );
   return (
     <div className="grid gap-5">
-      <div className="flex items-center gap-3">
+      <Notice />
+      <div className="flex items-center gap-2 md:gap-3 flex-wrap">
         <h1>Requests</h1>
         <span className="text-muted tabular-nums" aria-live="polite">
           {meta ? meta.total + " total" : ""}
         </span>
+        <Link
+          className="button primary ml-auto"
+          href={"/requests/new" + suffix}
+        >
+          <span aria-hidden className="text-lg font-normal">
+            +
+          </span>{" "}
+          New request
+        </Link>
       </div>
       <div className="toolbar">
         <form
@@ -126,8 +139,12 @@ export default function Queue() {
         <div className="flex items-center gap-3 text-muted flex-wrap">
           {[
             params.get("q"),
-            statusLabels[params.get("status") as keyof typeof statusLabels],
-            reasonLabels[params.get("reason") as keyof typeof reasonLabels],
+            Object.entries(statusLabels).find(
+              ([k]) => k === params.get("status"),
+            )?.[1],
+            Object.entries(reasonLabels).find(
+              ([k]) => k === params.get("reason"),
+            )?.[1],
           ]
             .filter(Boolean)
             .join(" · ")}
