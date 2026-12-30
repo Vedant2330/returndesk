@@ -11,7 +11,13 @@ export class Refusal extends Error {
 }
 export function classify(error: unknown) {
   if (error instanceof Refusal) return error;
-  const db = error as { code?: string; message?: string };
+  const db = error as { code?: string; constraint?: string; message?: string };
+  if (db?.code === "23505" && db.constraint === "requests_one_live_item")
+    return new Refusal(
+      409,
+      "DUPLICATE_LIVE_ITEM",
+      "An unresolved return already exists for this order and SKU. A removed Open request still blocks this item.",
+    );
   if (
     /^(08|53|57P|40|55P03|57014|28|DB_CONFIG|E(CONN|HOST|NET|PIPE|AI_|NOTFOUND|TIMEDOUT))/.test(
       db?.code ?? "",

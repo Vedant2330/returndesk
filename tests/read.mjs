@@ -80,3 +80,45 @@ export async function readChecks(base) {
   for (const url of ["", "/unknown", "/requests/" + id + "/notes/1"])
     await get(url, 404);
 }
+
+export async function tiedRecords(db, base) {
+  const key = "TIE-" + Date.now();
+  const { rows } = await db.query(
+    `INSERT INTO requests(customer_name,customer_email,item_name,quantity,order_number,sku,status,reason)
+ SELECT 'Test','test@example.com','Glass',1,$1||n,'GLASS',
+ CASE WHEN n=13 THEN 'in_review' ELSE 'open' END,
+ CASE WHEN n=14 THEN 'wrong_item' ELSE 'damaged' END FROM generate_series(1,14) n RETURNING id`,
+    [key],
+  );
+  const ids = rows.slice(0, 12).map((r) => r.id);
+  const page = async (n, dir) => {
+    const res = await fetch(
+      base +
+        "/api/requests?status=open&reason=damaged&q=" +
+        key +
+        "&page=" +
+        n +
+        "&sort=createdAt&dir=" +
+        dir,
+    );
+    const { data, meta } = await res.json();
+    assert.equal(meta.total, 12);
+    assert.equal(data.length, n === 1 ? 10 : 2);
+    return data.map((r) => r.id);
+  };
+  for (const dir of ["asc", "desc"]) {
+    assert.deepEqual(
+      [...(await page(1, dir)), ...(await page(2, dir))],
+      dir === "asc" ? ids : ids.toReversed(),
+    );
+  }
+  await db.query(
+    "INSERT INTO notes(request_id,body,created_at) VALUES($1,'First',now()),($1,'Second',now())",
+    [ids[0]],
+  );
+  const r = await fetch(base + "/api/requests/" + ids[0]);
+  assert.deepEqual(
+    (await r.json()).data.notes.map((n) => n.body),
+    ["First", "Second"],
+  );
+}

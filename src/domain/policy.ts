@@ -33,3 +33,14 @@ export const resolutionLabels = {
   replacement: "Replacement",
   store_credit: "Store Credit",
 };
+
+export const policy: Record<
+  Status,
+  { targets: readonly Status[]; edit: boolean; remove: boolean }
+> = {
+  open: { targets: ["in_review"], edit: true, remove: true },
+  in_review: { targets: ["approved", "rejected"], edit: true, remove: false },
+  approved: { targets: ["completed"], edit: false, remove: false },
+  rejected: { targets: [], edit: false, remove: true },
+  completed: { targets: [], edit: false, remove: false },
+};
