@@ -12,7 +12,8 @@ export function criteria(req: Request) {
   const url = new URL(req.url);
   const params = url.searchParams;
   try {
-    if (decodeURIComponent(url.search).includes("�")) throw Error();
+    // Next may already have replaced malformed UTF-8 with U+FFFD.
+    if (decodeURIComponent(url.search).includes("\uFFFD")) throw Error();
   } catch {
     throw new Refusal(400, "INVALID_QUERY", "Check the URL encoding.");
   }

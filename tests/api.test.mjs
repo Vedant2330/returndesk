@@ -24,6 +24,20 @@ test("Local production server and PostgreSQL", async (t) => {
   );
   await checkSeed(db);
   await readChecks(base);
+  // Confirm that HTTP can read a nonce written only to our disposable DB
+  // before sending even the first POST.
+  const marker = sample().orderNumber;
+  const {
+    rows: [probe],
+  } = await db.query(
+    "INSERT INTO notes (request_id, body) SELECT min(id), $1 FROM requests RETURNING request_id",
+    [marker],
+  );
+  const observed = await call("GET", "/" + probe.request_id, undefined, 200);
+  assert(
+    observed.data.notes.some((n) => n.body === marker),
+    "Wrong test server",
+  );
   const sentinel = await fixture();
   assert.equal(
     (await row(sentinel.id)).order_number,

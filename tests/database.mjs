@@ -8,7 +8,8 @@ export function localDatabase() {
   ]) {
     const url = new URL(value);
     assert(
-      ["127.0.0.1", "localhost"].includes(url.hostname) &&
+      ["postgresql:", "postgres:"].includes(url.protocol) &&
+        ["127.0.0.1", "localhost"].includes(url.hostname) &&
         url.pathname === "/returndesk_test" &&
         !url.search &&
         !url.hash,
