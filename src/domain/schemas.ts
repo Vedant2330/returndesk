@@ -37,6 +37,17 @@ export const listQuery = z.strictObject({
 });
 export type Criteria = z.infer<typeof listQuery>;
 
+const missing = (value: unknown) =>
+  value == null || (typeof value === "string" && !value.trim());
+
+// Check presence before format so a blank field has one actionable error.
+const required = <T extends z.ZodType>(label: string, schema: T) =>
+  z
+    .unknown()
+    .refine((value) => !missing(value), label + " is required.")
+    .pipe(schema)
+    .describe(label);
+
 const identifier = (length: number) =>
   clean(1, length)
     .regex(
@@ -45,13 +56,19 @@ const identifier = (length: number) =>
     )
     .toUpperCase();
 export const intake = z.strictObject({
-  customerName: clean(1, 100),
-  customerEmail: clean(3, 254).pipe(z.email("Enter a valid email address.")),
-  orderNumber: identifier(40),
-  sku: identifier(48),
-  itemName: clean(1, 140),
-  quantity: z.number({ error: "Enter a whole number." }).int().min(1).max(9999),
-  reason: z.enum(reasons, { error: "Choose a reason." }),
+  customerName: required("Customer name", clean(1, 100)),
+  customerEmail: required(
+    "Customer email",
+    clean(3, 254).pipe(z.email("Enter a valid email address.")),
+  ),
+  orderNumber: required("Order number", identifier(40)),
+  sku: required("SKU", identifier(48)),
+  itemName: required("Item name", clean(1, 140)),
+  quantity: required(
+    "Quantity",
+    z.number({ error: "Enter a whole number." }).int().min(1).max(9999),
+  ),
+  reason: required("Reason", z.enum(reasons, { error: "Choose a reason." })),
 });
 export type Intake = z.infer<typeof intake>;
 const expectedVersion = z.int().positive().max(2147483647).optional();
@@ -62,45 +79,62 @@ export const edit = intake
     (obj) => Object.keys(obj).some((k) => k !== "expectedVersion"),
     "Change at least one intake field.",
   );
-export const note = z.strictObject({ body: clean(1, 2000, true) });
+export const note = z.strictObject({
+  body: required("Note", clean(1, 2000, true)),
+});
+
+function choiceError(key: string, label: string, invalid: string) {
+  return ({ input }: { input?: unknown }) => {
+    if (!input || typeof input !== "object") return "Send a transition object.";
+    return missing(Reflect.get(input, key)) ? label + " is required." : invalid;
+  };
+}
 
 const amountMessage =
   "Enter a positive INR amount up to 99999999.99 with at most two decimals.";
-export const amount = z
-  .union([z.string(), z.number()], { error: amountMessage })
-  .transform(String)
-  .refine((s) => toPaise(s) !== null, amountMessage);
-const approval = z
-  .strictObject({
-    to: z.literal("approved"),
-    expectedVersion,
-    resolution: z.enum(resolutions, {
-      error: "Choose Refund, Replacement or Store Credit.",
+export const amount = required(
+  "Refund amount",
+  z
+    .union([z.string(), z.number()], { error: amountMessage })
+    .transform(String)
+    .refine((s) => toPaise(s) !== null, amountMessage),
+);
+const noAmount = z
+  .null({ error: "Only refunds can include an amount." })
+  .optional()
+  .transform(() => undefined);
+const approval = z.strictObject({ to: z.literal("approved"), expectedVersion });
+const decision = z.discriminatedUnion(
+  "resolution",
+  [
+    approval.extend({ resolution: z.literal("refund"), refundAmount: amount }),
+    approval.extend({
+      resolution: z.enum(resolutions).exclude(["refund"]),
+      refundAmount: noAmount,
     }),
-    refundAmount: amount.nullish().transform((value) => value ?? undefined),
-  })
-  .superRefine((v, ctx) => {
-    if (v.resolution === "refund" && v.refundAmount === undefined)
-      ctx.addIssue({
-        code: "custom",
-        path: ["refundAmount"],
-        message: amountMessage,
-      });
-    if (v.resolution !== "refund" && v.refundAmount !== undefined)
-      ctx.addIssue({
-        code: "custom",
-        path: ["refundAmount"],
-        message: "Only refunds can include an amount.",
-      });
-  });
-export const transition = z.discriminatedUnion("to", [
-  approval,
-  z.strictObject({
-    to: z.enum(statuses).exclude(["approved"]),
-    expectedVersion,
-    refundAmount: z.null().optional(),
-  }),
-]);
+  ],
+  {
+    error: choiceError(
+      "resolution",
+      "Resolution",
+      "Choose Refund, Replacement or Store Credit.",
+    ),
+  },
+);
+export const transition = z.discriminatedUnion(
+  "to",
+  [
+    decision,
+    z.strictObject({
+      to: z.enum(statuses).exclude(["approved"]),
+      expectedVersion,
+      refundAmount: noAmount,
+    }),
+  ],
+  {
+    error: choiceError("to", "Target status", "Choose a valid target status."),
+  },
+);
 export type Transition = z.infer<typeof transition>;
 export function fieldErrors(error: z.ZodError) {
   const fields: Record<string, string[]> = {};

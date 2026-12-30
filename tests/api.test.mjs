@@ -143,6 +143,61 @@ test("Local production server and PostgreSQL", async (t) => {
     },
   );
   await t.test(
+    "Required fields identify missing, null and blank values",
+    async () => {
+      const messages = {
+        customerName: ["Customer name is required."],
+        customerEmail: ["Customer email is required."],
+        orderNumber: ["Order number is required."],
+        sku: ["SKU is required."],
+        itemName: ["Item name is required."],
+        quantity: ["Quantity is required."],
+        reason: ["Reason is required."],
+      };
+      const r = await fixture("in_review");
+      const path = "/" + r.id;
+      for (const value of [undefined, null, "", "  "]) {
+        const input = Object.fromEntries(
+          Object.keys(messages).map((k) => [k, value]),
+        );
+        const { error } = await call("POST", "", input, 422, invalid);
+        assert.deepEqual(error.fields, messages);
+        assert.equal(error.message, messages.customerName[0]);
+        for (const [suffix, body, field, message] of [
+          ["/notes", { body: value }, "body", "Note is required."],
+          ["/transitions", { to: value }, "to", "Target status is required."],
+          [
+            "/transitions",
+            { to: "approved", resolution: value },
+            "resolution",
+            "Resolution is required.",
+          ],
+          [
+            "/transitions",
+            { ...approval, refundAmount: value },
+            "refundAmount",
+            "Refund amount is required.",
+          ],
+        ]) {
+          const result = await call("POST", path + suffix, body, 422, invalid);
+          assert.deepEqual(result.error.fields, { [field]: [message] });
+        }
+      }
+      const edit = await call("PATCH", path, { sku: " " }, 422, invalid);
+      assert.deepEqual(edit.error.fields, { sku: messages.sku });
+      const malformed = await call(
+        "PATCH",
+        path,
+        { customerEmail: "bad" },
+        422,
+        invalid,
+      );
+      assert.deepEqual(malformed.error.fields, {
+        customerEmail: ["Enter a valid email address."],
+      });
+    },
+  );
+  await t.test(
     "A1–A4 exact INR, required resolution, forbidden amount and unrelated keys",
     async () => {
       for (const [refundAmount, fixed, paise] of [
@@ -206,13 +261,17 @@ test("Local production server and PostgreSQL", async (t) => {
       assert.deepEqual(await row(r.id), before);
       for (const resolution of ["replacement", "store_credit"]) {
         const x = await fixture("in_review");
-        for (const refundAmount of [1, "1"])
-          await move(
+        for (const refundAmount of [1, "1", ""]) {
+          const { error } = await move(
             x.id,
             { to: "approved", resolution, refundAmount },
             422,
             invalid,
           );
+          assert.deepEqual(error.fields.refundAmount, [
+            "Only refunds can include an amount.",
+          ]);
+        }
         await move(x.id, { to: "approved", resolution, refundAmount: null });
         assert.equal((await row(x.id)).refund_paise, null);
         assert.equal(

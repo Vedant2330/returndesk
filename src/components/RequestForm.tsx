@@ -8,16 +8,7 @@ import type { Problem, ReturnRequest } from "@/domain/types";
 import { api, ApiError } from "@/client/api";
 import { announceNext } from "./Notice";
 
-const labels = {
-  customerName: "Customer name",
-  customerEmail: "Customer email",
-  orderNumber: "Order number",
-  sku: "SKU",
-  itemName: "Item name",
-  quantity: "Quantity",
-  reason: "Reason",
-};
-const keys = Object.keys(labels) as (keyof Intake)[];
+const keys = Object.keys(intake.shape) as (keyof Intake)[];
 function fields(row?: ReturnRequest) {
   return Object.fromEntries(
     keys.map((k) => [k, String(row?.[k] ?? (k === "quantity" ? 1 : ""))]),
@@ -67,7 +58,9 @@ export default function RequestForm({
     if (pending || stale || disabled) return;
     const parsed = intake.safeParse({
       ...draft,
-      quantity: /^[0-9]+$/.test(draft.quantity) ? Number(draft.quantity) : NaN,
+      quantity: /^[0-9]+$/.test(draft.quantity)
+        ? Number(draft.quantity)
+        : draft.quantity,
     });
     if (!parsed.success)
       return fail({
@@ -154,7 +147,7 @@ export default function RequestForm({
           return (
             <div key={k} className={k === "reason" ? "md:col-span-2" : ""}>
               <label className="label" htmlFor={k}>
-                {labels[k]}
+                {intake.shape[k].description}
               </label>
               {k === "reason" ? (
                 <select {...props}>

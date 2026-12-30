@@ -6,7 +6,7 @@ import {
   resolutions,
   type Status,
 } from "@/domain/policy";
-import { amount } from "@/domain/schemas";
+import { transition } from "@/domain/schemas";
 import { toPaise, fromPaise } from "@/domain/money";
 import type { ReturnRequest } from "@/domain/types";
 import { api, ApiError } from "@/client/api";
@@ -78,19 +78,27 @@ export default function Decisions({
   }
   async function send(target: Action) {
     if (unavailable) return;
+    const command = {
+      to: target,
+      expectedVersion: task?.version ?? r.version,
+      ...(target === "approved"
+        ? {
+            resolution,
+            ...(resolution === "refund" ? { refundAmount: refund } : {}),
+          }
+        : {}),
+    };
     if (target === "approved") {
-      if (!resolution) {
-        setInvalid("Choose a resolution.");
-        document.getElementById("refund")?.focus();
+      const result = transition.safeParse(command);
+      if (!result.success) {
+        const issue = result.error.issues[0];
+        setInvalid(issue.message);
+        document
+          .getElementById(
+            issue.path[0] === "refundAmount" ? "amount" : "refund",
+          )
+          ?.focus();
         return;
-      }
-      if (resolution === "refund") {
-        const result = amount.safeParse(refund);
-        if (!result.success) {
-          setInvalid(result.error.issues[0].message);
-          document.getElementById("amount")?.focus();
-          return;
-        }
       }
     }
     setPending(true);
@@ -102,16 +110,6 @@ export default function Decisions({
         router.replace(back);
         return;
       }
-      const command = {
-        to: target,
-        expectedVersion: task?.version ?? r.version,
-        ...(target === "approved"
-          ? {
-              resolution,
-              ...(resolution === "refund" ? { refundAmount: refund } : {}),
-            }
-          : {}),
-      };
       const { data } = await api<{ data: ReturnRequest }>(
         "/" + r.id + "/transitions",
         "POST",

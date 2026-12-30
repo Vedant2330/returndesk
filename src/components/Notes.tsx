@@ -23,7 +23,7 @@ export default function Notes({
     if (pending || disabled || uncertain) return;
     const parsed = note.safeParse({ body });
     if (!parsed.success) {
-      setError("Enter a note of 1 to 2,000 characters.");
+      setError(parsed.error.issues[0].message);
       document.getElementById("body")?.focus();
       return;
     }
