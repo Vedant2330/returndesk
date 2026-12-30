@@ -203,3 +203,85 @@ tbody tr:hover {
 fieldset:disabled {
   opacity: 0.75;
 }
+.workspace {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1024px) {
+  .workspace:has(aside) {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto 1fr;
+  }
+  .workspace aside {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .workspace:not(:has(aside)) {
+    max-width: 840px;
+  }
+}
+dt {
+  color: var(--color-muted);
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+dd {
+  font-weight: 550;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-brand);
+}
+.danger {
+  color: var(--color-danger);
+}
+.subtle {
+  border-color: transparent;
+}
+.destructive {
+  background: var(--color-danger);
+  color: white;
+  border-color: var(--color-danger);
+}
+.destructive:hover {
+  background: #831b20;
+}
+dialog {
+  margin: auto;
+  padding: 24px;
+  max-width: min(440px, 100% - 32px);
+  border-radius: 12px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #15233366;
+}
+.note {
+  position: relative;
+  padding: 0 0 20px 18px;
+  border-left: 1px solid var(--color-line);
+  margin-left: 4px;
+}
+.note:last-child {
+  padding-bottom: 0;
+}
+.note::before {
+  content: "";
+  position: absolute;
+  background: #758c89;
+  top: 5px;
+  left: -4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}

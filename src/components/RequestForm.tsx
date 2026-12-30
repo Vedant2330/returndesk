@@ -28,6 +28,7 @@ type Props = {
   back: string;
   initial?: ReturnRequest;
   stale?: boolean;
+  disabled?: boolean;
   cancel?: () => void;
   saved?: (r: ReturnRequest) => void;
   reload?: () => void;
@@ -36,6 +37,7 @@ export default function RequestForm({
   initial,
   back,
   stale,
+  disabled,
   cancel,
   saved,
   reload,
@@ -62,7 +64,7 @@ export default function RequestForm({
   }
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (pending || stale) return;
+    if (pending || stale || disabled) return;
     const parsed = intake.safeParse({
       ...draft,
       quantity: /^[0-9]+$/.test(draft.quantity) ? Number(draft.quantity) : NaN,
@@ -115,7 +117,7 @@ export default function RequestForm({
           the latest details above. Close the draft to start again.
         </div>
       )}
-      {problem && (
+      {problem && !stale && (
         <div className="alert" role="alert" tabIndex={-1} id="form-alert">
           {problem.message}{" "}
           {(duplicate || uncertain) && (
@@ -184,7 +186,7 @@ export default function RequestForm({
         {!stale && (
           <button
             className="primary"
-            disabled={pending || (!!initial && !changed.length)}
+            disabled={pending || disabled || (!!initial && !changed.length)}
           >
             {pending ? "Saving…" : initial ? "Save changes" : "Create request"}
           </button>

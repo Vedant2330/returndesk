@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { statuses, reasons } from "./policy";
+import { toPaise } from "./money";
+import { statuses, reasons, resolutions } from "./policy";
 const clean = (min: number, max: number, multiline = false) =>
   z
     .string({ error: "Enter text." })
@@ -35,9 +36,6 @@ export const listQuery = z.strictObject({
   pageSize: z.enum(["10", "20", "50"]).transform(Number).default(10),
 });
 export type Criteria = z.infer<typeof listQuery>;
-
-import { toPaise } from "./money";
-import { resolutions } from "./policy";
 
 const identifier = (length: number) =>
   clean(1, length)

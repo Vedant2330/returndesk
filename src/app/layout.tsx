@@ -8,8 +8,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <header className="bg-white border-b border-line">
-          <div className="wrap flex h-14 items-center justify-between">
+        <header className="bg-white border-b border-line h-14">
+          <div className="wrap flex h-full items-center justify-between">
             <Link
               href="/"
               className="flex items-center gap-2 text-lg font-bold tracking-tight"

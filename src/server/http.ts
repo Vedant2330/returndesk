@@ -1,4 +1,5 @@
-import { listQuery, pathId } from "@/domain/schemas";
+import type { z } from "zod";
+import { listQuery, pathId, fieldErrors } from "@/domain/schemas";
 import { classify, Refusal } from "./errors";
 
 export function parseId(id: unknown) {
@@ -92,9 +93,6 @@ export function endpoint(
     }
   };
 }
-
-import type { z } from "zod";
-import { fieldErrors } from "@/domain/schemas";
 
 async function readBytes(req: Request) {
   const limit = 32768;

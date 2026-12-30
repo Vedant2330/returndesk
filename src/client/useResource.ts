@@ -19,7 +19,15 @@ export function useResource<T>(path: string) {
       if (active.current === request) set({ path, value, busy: false });
     } catch (error) {
       if (active.current === request)
-        set((old) => ({ ...old, busy: false, error: error as ApiError }));
+        set((old) => ({
+          ...old,
+          value:
+            (error as ApiError).problem.code === "NOT_FOUND"
+              ? undefined
+              : old.value,
+          busy: false,
+          error: error as ApiError,
+        }));
     }
   }, [path]);
   useEffect(() => {
