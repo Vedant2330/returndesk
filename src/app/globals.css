@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@theme {
+  --color-line: #dde4eb;
+  --color-muted: #506176;
+  --color-brand: #134f46;
+  --color-danger: #a12529;
+}
+body {
+  background: #f6f8fa;
+  color: #152333;
+  font:
+    14px/20px system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.wrap {
+  width: min(1200px, 100% - 32px);
+  margin: auto;
+}
+@media (min-width: 768px) {
+  .wrap {
+    width: min(1200px, 100% - 48px);
+  }
+}
+@media (min-width: 1024px) {
+  .wrap {
+    width: min(1200px, 100% - 64px);
+  }
+}
+.logo {
+  width: 30px;
+  height: 30px;
+  background: url(./icon.svg) center/cover;
+}
+h1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+h2 {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+:focus-visible {
+  outline: 2px solid #175cd3;
+  outline-offset: 2px;
+}
