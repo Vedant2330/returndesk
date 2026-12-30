@@ -6,7 +6,7 @@ A support agent can find an order, correct a return, decide how to resolve it an
 
 ## Try it
 
-Search for [OR-4812](https://returndesk-chi.vercel.app/?q=OR-4812) and press Enter. The original fixture has a coaster set and two mug returns. The previous mug replacement is complete. The newer mug arrived chipped.
+Enter `OR-4812` in Search and press Enter, or [open those results](https://returndesk-chi.vercel.app/?q=OR-4812). The original fixture has a coaster set and two mug returns. The previous mug replacement is complete. The newer mug arrived chipped.
 
 1. Open the In Review mug, read the notes and choose **Approve → Refund**. Try `0`, then `749.50`. The first value should leave the decision open for correction.
 2. Confirm the amount. Check the locked details and add a note. Use **Complete** only after fulfilment. The refund stays on the closed request.
@@ -14,7 +14,7 @@ Search for [OR-4812](https://returndesk-chi.vercel.app/?q=OR-4812) and press Ent
 
 ## Run locally
 
-Use Git, Node.js **24.x** with npm and an empty **PostgreSQL 17** database. Local verification used Node 24.24.0, npm 11.21.3 and PostgreSQL 17.12. The lockfile pins Next.js 16.5.3, React 19.3.1, Tailwind 4, TypeScript, Zod and pg.
+Use Git, Node.js **24.x** with npm and an empty **PostgreSQL 17** database. Local verification used Node 24.24.0, npm 11.21.3 and PostgreSQL 17.12. npm may warn about ESLint 9 being deprecated. It is pinned to the major accepted by the React, import and accessibility plugins in this setup. The lockfile pins Next.js 16.5.3, React 19.3.1, Tailwind 4, TypeScript, Zod and pg.
 
 ```sh
 git clone https://github.com/Vedant2330/returndesk.git
@@ -117,7 +117,9 @@ In another terminal in that clone run `npm run test:api`. Both hosts must be loo
 
 - Local checks on 30 December 2026 covered lint, strict types, production build, 26 unit tests and 35 HTTP/database tests. These include all 25 transitions, duplicate updates, refund boundaries, visibility, note retention and competing decisions. A held PostgreSQL insert proves a second writer waits and handles both commit and rollback.
 - Chrome checks covered 375, 768 and 1280 px, retained drafts, two-tab changes, focus return, submit-only search, delayed responses, failed reads and an unconfirmed note save. Browser checks ran separately from the repository test scripts.
+- Two fresh public clones passed setup, the documented curl examples and the isolated suite. A new note survived a Next restart and a repeat seed. Both Chrome and a direct SQL lookup confirmed it.
+- Signed-out tests on the live site exercised creation, correction, review, rejection, notes, removal and refund completion. An initial fast edit exposed a focus race. After the fix, 15 rapid local edits and the live correction passed. Two removed test requests retain their notes. [RD-100043](https://returndesk-chi.vercel.app/requests/100043) is the extra completed smoke test, with 74,950 paise stored. That left 41 visible records at verification. Fresh local seeds still contain 40.
 - The live deployment uses Vercel and Neon PostgreSQL 17 in Singapore. The runtime role can read and insert requests and notes, and update requests. Owner credentials are used separately for setup.
 - This synthetic demo has no authentication, real order verification or payment processing. Visitors can change the examples. A lost write response requires checking the latest data before retrying. Offset pages can shift between requests and substring search scans. A sleeping database may delay the first read.
 - Before real store use I would add agent access control, rate limits, an audit trail and a recovery policy for hidden Open items. I would also automate the browser checks in CI.
-- Roughly 0.3 hours of elapsed implementation and verification so far, excluding prior planning. Codex generated the application, tests and documentation and ran the checks with owner-authorized account access.
+- Roughly 0.4 hours of elapsed implementation and verification time, excluding prior planning. Codex generated the application, tests and documentation and ran the checks with owner-authorized account access.
