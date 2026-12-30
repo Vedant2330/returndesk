@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { scanInvoice } from "@/client/invoiceOcr";
 import {
   approvedValues,
@@ -163,6 +162,8 @@ function ReviewFields({
 
 function Preview({ url }: { url: string }) {
   const modal = useRef<HTMLDialogElement>(null);
+  // Blob previews have no remote source to optimize. Next Image can log the
+  // private object URL in development when dimensions differ from its props.
   return (
     <div className="min-w-0 md:sticky md:top-4">
       <button
@@ -170,12 +171,10 @@ function Preview({ url }: { url: string }) {
         type="button"
         onClick={() => modal.current?.showModal()}
       >
-        <Image
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src={url}
-          unoptimized
           alt="Invoice preview"
-          width={700}
-          height={700}
           className="w-full h-auto max-h-[55vh] object-contain"
         />
         <span>Enlarge invoice</span>
@@ -192,14 +191,8 @@ function Preview({ url }: { url: string }) {
         >
           Close preview
         </button>
-        <Image
-          src={url}
-          unoptimized
-          alt="Invoice"
-          width={1400}
-          height={1400}
-          className="max-w-none mt-2 h-auto"
-        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={url} alt="Invoice" className="max-w-none mt-2 h-auto" />
       </dialog>
     </div>
   );
