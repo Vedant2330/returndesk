@@ -1,0 +1,43 @@
+{
+  "single": {
+    "customerName": "Vera Shah",
+    "customerEmail": "vera.shah@example.com",
+    "orderNumber": "WEB-7526",
+    "items": [
+      {
+        "itemName": "Cotton Travel Pillow",
+        "sku": "PIL-NAVY",
+        "quantity": 2
+      }
+    ]
+  },
+  "duplicate": {
+    "customerName": "Ira Sen",
+    "customerEmail": "ira.sen@example.com",
+    "orderNumber": "OR-4812",
+    "items": [
+      {
+        "itemName": "Stoneware mug",
+        "sku": "MUG-SGE",
+        "quantity": 1
+      }
+    ]
+  },
+  "multiple": {
+    "customerName": "Leena Patel",
+    "customerEmail": "leena.patel@example.com",
+    "orderNumber": "WEB-7537",
+    "items": [
+      {
+        "itemName": "Linen Tote",
+        "sku": "BAG-SAGE",
+        "quantity": 1
+      },
+      {
+        "itemName": "Travel Mask",
+        "sku": "MASK-BLK",
+        "quantity": 2
+      }
+    ]
+  }
+}

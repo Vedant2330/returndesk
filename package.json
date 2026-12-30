@@ -12,7 +12,7 @@
     "db:seed": "node --env-file-if-exists=.env.local scripts/db.mjs seed",
     "start:test": "node --env-file=.env.test node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3100",
     "test:api": "node --env-file=.env.test --test tests/api.test.mjs",
-    "test": "node --test tests/policy.test.mjs tests/money.test.mjs",
+    "test": "node --test tests/policy.test.mjs tests/money.test.mjs tests/invoice.test.mjs",
     "predev": "node scripts/ocr-assets.mjs",
     "prebuild": "node scripts/ocr-assets.mjs"
   },

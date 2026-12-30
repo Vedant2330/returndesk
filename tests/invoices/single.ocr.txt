@@ -1,0 +1,17 @@
+Juniper Supply INVOICE
+Invoice number: 5846 Date: 16 Dec 2026
+Order number: WEB-7526
+
+Customer name: Vera Shah
+
+Email: vera.shah@example.com
+
+Item: Cotton Travel Pillow
+
+SKU: PIL-NAVY
+
+Quantity: 2 Unit price: INR 1299
+Total paid INR 2598.00
+Synthetic sample for ReturnDesk
+
+Fictional customer and order. For demonstration only.

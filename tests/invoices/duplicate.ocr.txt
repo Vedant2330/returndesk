@@ -1,0 +1,17 @@
+Juniper Supply INVOICE
+Invoice number: 5846 Date: 16 Dec 2026
+Order number: OR-4812
+
+Customer name: Ira Sen
+
+Email: ira.sen@example.com
+
+Item: Stoneware mug
+
+SKU: MUG-SGE
+
+Quantity: 1 Unit price: INR 749
+Total paid INR 749.00
+Synthetic sample for ReturnDesk
+
+Fictional customer and order. For demonstration only.

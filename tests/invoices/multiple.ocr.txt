@@ -1,0 +1,23 @@
+Juniper Supply INVOICE
+Invoice number: 5846 Date: 16 Dec 2026
+Order number: WEB-7537
+
+Customer name: Leena Patel
+
+Email: leena.patel@example.com
+
+Item: Linen Tote
+
+SKU: BAG-SAGE
+
+Quantity: 1 Unit price: INR 699
+
+Item: Travel Mask
+
+SKU: MASK-BLK
+
+Quantity: 2 Unit price: INR 349
+Total paid INR 1397.00
+Synthetic sample for ReturnDesk
+
+Fictional customer and order. For demonstration only.
