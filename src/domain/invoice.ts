@@ -27,7 +27,6 @@ const labelPattern = Object.entries(labels)
   .map(([name, pattern]) => `(?<${name}>${pattern.source})`)
   .join("|");
 const token = new RegExp(
-  // At the start of a line allow a space in place of a damaged colon.
   `(?:^|\\s)(?:${labelPattern})(?=\\s|[:#]|$)(?:\\s*[:#])?`,
   "gi",
 );
@@ -39,7 +38,13 @@ function* fields(text: string) {
         .trim()
         .replace(/[ \t]+/g, " ")
         .matchAll(token),
-    ];
+    ].filter(
+      (match) =>
+        // A bare label in the middle of a name may just be a word ("Test Buyer").
+        match.index === 0 ||
+        /[:#]$/.test(match[0]) ||
+        /^ (?:unit price|price|qty\.?|quantity|sku|total)$/i.test(match[0]),
+    );
     if (matches[0]?.index !== 0) continue;
     for (const [i, match] of matches.entries()) {
       const key = (Object.keys(labels) as Label[]).find(

@@ -129,3 +129,12 @@ test("Low confidence requires individual opt-in", () => {
     { quantity: "2" },
   );
 });
+
+test("Bare label words can be part of a name and a price still ends quantity", () => {
+  const { shared, items } = parseInvoice(
+    "Customer name: Test Buyer\nItem: Travel Phone Case\nQty: 5 Unit price 200",
+  );
+  assert.equal(shared.customerName, "Test Buyer");
+  assert.equal(items[0].itemName, "Travel Phone Case");
+  assert.equal(items[0].quantity, "5");
+});
